@@ -2,13 +2,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Database.java
- * All MySQL access lives here. Change DB_URL / USER / PASS to match your setup.
- */
-public class Database {
-
-    // ── Config ── edit these ───────────────────────────────────────────────
+ // ── Config ── edit these ───────────────────────────────────────────────
     static final String DB_URL = "jdbc:mysql://localhost:3306/airline_db?useSSL=false&serverTimezone=UTC";
     static final String USER   = "root";
     static final String PASS   = "";
