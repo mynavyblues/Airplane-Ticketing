@@ -2,7 +2,9 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
- // ── Config ── edit these ───────────────────────────────────────────────
+public class Database {
+
+    // ── Config ── edit these ───────────────────────────────────────────────
     static final String DB_URL = "jdbc:mysql://localhost:3306/airline_db?useSSL=false&serverTimezone=UTC";
     static final String USER   = "root";
     static final String PASS   = "";
