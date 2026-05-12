@@ -33,7 +33,7 @@ public class Clientside {
     static final Font F_HERO   = new Font("Segoe UI", Font.BOLD,   30);
 
     // ── Shared state ──────────────────────────────────────────────────────────
-    static String loggedInUser = "John Doe";
+    static String loggedInUser = "Ur mama";
     static CardLayout cardLayout;
     static JPanel pageContainer;
 
