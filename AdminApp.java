@@ -37,7 +37,7 @@ public class AdminApp {
     static final Font F_HERO   = new Font("Segoe UI", Font.BOLD,   28);
 
     // ── Shared state ──────────────────────────────────────────────────────────
-    static String adminName = "Admin — Maria Santos";
+    static String adminName = "Admin — John Cena";
     static CardLayout cardLayout;
     static JPanel pageContainer;
 
