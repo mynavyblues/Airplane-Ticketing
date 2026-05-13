@@ -27,7 +27,7 @@ public class Login extends JFrame {
         headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        JLabel iconLabel = new JLabel("");
+        JLabel iconLabel = new JLabel("✈");
         iconLabel.setFont(new Font("SansSerif", Font.PLAIN, 32));
         iconLabel.setForeground(Color.WHITE);
         iconLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
