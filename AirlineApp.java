@@ -260,7 +260,7 @@ public class AirlineApp extends JFrame {
 
             // Book button
             g.gridx=0; g.gridy=5; g.gridwidth=3; g.fill=GridBagConstraints.NONE;
-            JButton bookBtn = btn("  ✈  Confirm Booking  ", AMBER);
+            JButton bookBtn = btn("Confirm Booking", AMBER);
             bookBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
             bookBtn.setForeground(NAVY);
             add(bookBtn, g);

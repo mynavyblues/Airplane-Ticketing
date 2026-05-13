@@ -1,8 +1,7 @@
-import javax.swing.*;
-import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.geom.*;
+import javax.swing.*;
+import javax.swing.border.*;
 
 public class Signup {
 
@@ -88,15 +87,6 @@ public class Signup {
         header.setOpaque(false);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setBorder(new EmptyBorder(28, 28, 22, 28));
-
-        // Plane icon (unicode) + title row
-        JLabel icon = new JLabel("✈");
-        icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 32));
-        icon.setForeground(Color.WHITE);
-        icon.setAlignmentX(Component.LEFT_ALIGNMENT);
-        header.add(icon);
-
-        header.add(Box.createVerticalStrut(8));
 
         JLabel title = new JLabel("Airline Signup");
         title.setFont(FONT_TITLE);
