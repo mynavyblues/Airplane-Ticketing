@@ -33,7 +33,7 @@ public class Database {
 
         @Override public String toString() {
             return flightNo + "  |  " + origin + " → " + destination +
-                   "  |  " + departure + "  |  " + seats + " seats  |  ₱" + String.format("%.2f", price);
+                    "  |  " + departure + "  |  " + seats + " seats  |  ₱" + String.format("%.2f", price);
         }
     }
 
