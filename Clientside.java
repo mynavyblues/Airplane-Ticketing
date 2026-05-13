@@ -1,10 +1,8 @@
+import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
-import java.awt.*;
-import java.awt.event.*;
-import java.util.*;
-import java.util.List;
 
 public class Clientside {
 
@@ -100,7 +98,7 @@ public class Clientside {
         nav.setBorder(new EmptyBorder(0, 20, 0, 20));
 
         // Logo
-        JLabel logo = new JLabel("✈  SkyWay Airlines");
+        JLabel logo = new JLabel("SkyWay Airlines");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 18));
         logo.setForeground(Color.WHITE);
         nav.add(logo, BorderLayout.WEST);
@@ -197,7 +195,7 @@ public class Clientside {
         JPanel heroText = new JPanel();
         heroText.setOpaque(false);
         heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
-        JLabel heroTitle = new JLabel("Welcome back, " + loggedInUser + "! ✈");
+        JLabel heroTitle = new JLabel("Welcome back, " + loggedInUser + "!");
         heroTitle.setFont(F_HERO);
         heroTitle.setForeground(Color.WHITE);
         JLabel heroSub = new JLabel("Ready for your next journey? Explore flights below.");
@@ -228,7 +226,7 @@ public class Clientside {
         stats.setOpaque(false);
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
-        stats.add(statCard("My Bookings", "3", "✈"));
+        stats.add(statCard("My Bookings", "3", ""));
         stats.add(statCard("Upcoming Flights", "2", "📅"));
         stats.add(statCard("Miles Earned", "12,450", "⭐"));
         inner.add(stats);

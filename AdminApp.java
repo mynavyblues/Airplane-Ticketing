@@ -112,7 +112,7 @@ public class AdminApp {
         // Logo + admin badge
         JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         logoPanel.setOpaque(false);
-        JLabel logo = new JLabel("✈  SkyWay Admin");
+        JLabel logo = new JLabel("SkyWay Admin");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 18));
         logo.setForeground(Color.WHITE);
         JLabel badge = new JLabel("  ADMIN  ");
@@ -239,7 +239,7 @@ public class AdminApp {
         JPanel heroText = new JPanel();
         heroText.setOpaque(false);
         heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
-        JLabel heroTitle = new JLabel("Welcome, " + adminName + " ✈");
+        JLabel heroTitle = new JLabel("Welcome, " + adminName);
         heroTitle.setFont(F_HERO);
         heroTitle.setForeground(Color.WHITE);
         JLabel heroSub = new JLabel("You have full admin access. Manage flights, bookings, and clients.");
@@ -271,7 +271,7 @@ public class AdminApp {
         stats.setOpaque(false);
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
-        stats.add(statCard("Total Flights",   String.valueOf(flights.size()),   "✈", ADM_LIGHT, ADM_ACCENT));
+        stats.add(statCard("Total Flights",   String.valueOf(flights.size()),   "", ADM_LIGHT, ADM_ACCENT));
         stats.add(statCard("Total Bookings",  String.valueOf(bookings.size()),  "📋", BLUE_LIGHT, BLUE));
         stats.add(statCard("Confirmed",       countStatus("Confirmed"),         "✅", SUCCESS_BG, SUCCESS_FG));
         stats.add(statCard("Full Flights",    countFull(),                      "🚫", ERROR_BG, ERROR_FG));
