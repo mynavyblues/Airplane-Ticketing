@@ -1,10 +1,8 @@
+import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
-import java.awt.*;
-import java.awt.event.*;
-import java.util.*;
-import java.util.List;
 
 public class Clientside {
 
@@ -39,12 +37,12 @@ public class Clientside {
 
     // ── Sample data ───────────────────────────────────────────────────────────
     static final String[][] FLIGHTS = {
-        {"FL-101", "Tokyo (HND)", "Seoul (ICN)",    "08:30", "10:45", "¥18,500", "Available"},
-        {"FL-202", "Tokyo (NRT)", "Singapore (SIN)","14:00", "19:30", "¥42,000", "Available"},
-        {"FL-303", "Tokyo (HND)", "Osaka (ITM)",    "07:00", "07:55", "¥8,200",  "Available"},
-        {"FL-404", "Tokyo (NRT)", "New York (JFK)", "11:00", "11:00", "¥98,000", "Full"},
-        {"FL-505", "Tokyo (HND)", "Bangkok (BKK)",  "22:30", "03:45", "¥35,000", "Available"},
-        {"FL-606", "Tokyo (NRT)", "London (LHR)",   "13:15", "17:20", "¥112,000","Available"},
+        {"FL-101", "Tokyo (HND)", "Seoul (ICN)",    "08:30", "10:45", "₱8,500", "Available"},
+        {"FL-202", "Tokyo (NRT)", "Singapore (SIN)","14:00", "19:30", "₱9,000", "Available"},
+        {"FL-303", "Tokyo (HND)", "Osaka (ITM)",    "07:00", "07:55", "₱8,200",  "Available"},
+        {"FL-404", "Tokyo (NRT)", "New York (JFK)", "11:00", "11:00", "₱8,000", "Full"},
+        {"FL-505", "Tokyo (HND)", "Bangkok (BKK)",  "22:30", "03:45", "₱5,000", "Available"},
+        {"FL-606", "Tokyo (NRT)", "London (LHR)",   "13:15", "17:20", "₱12,000","Available"},
     };
 
     static final String[][] BOOKINGS = {
@@ -100,7 +98,7 @@ public class Clientside {
         nav.setBorder(new EmptyBorder(0, 20, 0, 20));
 
         // Logo
-        JLabel logo = new JLabel("✈  SkyWay Airlines");
+        JLabel logo = new JLabel("SkyWay Airlines");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 18));
         logo.setForeground(Color.WHITE);
         nav.add(logo, BorderLayout.WEST);
@@ -116,7 +114,7 @@ public class Clientside {
         nav.add(links, BorderLayout.CENTER);
 
         // User chip
-        JLabel user = new JLabel("  " + loggedInUser + "  ▾");
+        JLabel user = new JLabel("  " + loggedInUser + "   ");
         user.setFont(F_SMALL);
         user.setForeground(new Color(255,255,255,200));
         user.setBorder(BorderFactory.createLineBorder(new Color(255,255,255,60), 1, true));
@@ -197,7 +195,7 @@ public class Clientside {
         JPanel heroText = new JPanel();
         heroText.setOpaque(false);
         heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
-        JLabel heroTitle = new JLabel("Welcome back, " + loggedInUser + "! ✈");
+        JLabel heroTitle = new JLabel("Welcome back, " + loggedInUser + "!");
         heroTitle.setFont(F_HERO);
         heroTitle.setForeground(Color.WHITE);
         JLabel heroSub = new JLabel("Ready for your next journey? Explore flights below.");
@@ -230,7 +228,6 @@ public class Clientside {
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
         stats.add(statCard("My Bookings", "3", "✈"));
         stats.add(statCard("Upcoming Flights", "2", "📅"));
-        stats.add(statCard("Miles Earned", "12,450", "⭐"));
         inner.add(stats);
         inner.add(Box.createVerticalStrut(24));
 
@@ -280,8 +277,8 @@ public class Clientside {
         // Row 1: 5 equal columns, centered with padding
         JTextField fromField = styledField("From (e.g. Tokyo)");
         JTextField toField   = styledField("To (e.g. Seoul)");
-        JTextField dateField = styledField("Date (YYYY-MM-DD)");
-        String[] paxOpts   = {"1 Passenger", "2 Passengers", "3 Passengers", "4 Passengers"};
+        JTextField dateField = styledField("Date (MM-DD-YYYY)");
+        String[] paxOpts   = {"1 Passenger", "2 Passengers", "3 Passengers", "4 Passengers", "5+ Passengers"};
         String[] classOpts = {"Economy", "Business", "First Class"};
         JComboBox<String> paxBox   = styledCombo(paxOpts);
         JComboBox<String> classBox = styledCombo(classOpts);
@@ -532,14 +529,10 @@ public class Clientside {
         JLabel emailL = new JLabel("john.doe@email.com");
         emailL.setFont(F_SMALL);
         emailL.setForeground(TEXT_MUTED);
-        JLabel tierL = new JLabel("⭐ Gold Member  ·  12,450 miles");
-        tierL.setFont(F_SMALL);
-        tierL.setForeground(new Color(161, 98, 7));
         nameCol.add(nameL);
         nameCol.add(Box.createVerticalStrut(3));
         nameCol.add(emailL);
         nameCol.add(Box.createVerticalStrut(3));
-        nameCol.add(tierL);
 
         avatarRow.add(avatar);
         avatarRow.add(nameCol);
@@ -630,24 +623,6 @@ public class Clientside {
 
         inner.add(formCard);
         inner.add(Box.createVerticalStrut(20));
-
-        // Preferences
-        inner.add(pageTitle("Preferences"));
-        inner.add(Box.createVerticalStrut(12));
-
-        RoundedPanel prefCard = new RoundedPanel(12, CARD_BG);
-        prefCard.setLayout(new BoxLayout(prefCard, BoxLayout.Y_AXIS));
-        prefCard.setBorder(new EmptyBorder(16, 20, 16, 20));
-        prefCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        prefCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
-
-        prefCard.add(checkRow("Receive email notifications for flight updates"));
-        prefCard.add(Box.createVerticalStrut(8));
-        prefCard.add(checkRow("Receive SMS alerts for check-in reminders"));
-        prefCard.add(Box.createVerticalStrut(8));
-        prefCard.add(checkRow("Auto-select aisle seat when available"));
-
-        inner.add(prefCard);
 
         page.add(inner, BorderLayout.NORTH);
         return scrollWrap(page);
