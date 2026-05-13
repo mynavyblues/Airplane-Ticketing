@@ -2,10 +2,6 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Database.java
- * All MySQL access lives here. Change DB_URL / USER / PASS to match your setup.
- */
 public class Database {
 
     // ── Config ── edit these ───────────────────────────────────────────────

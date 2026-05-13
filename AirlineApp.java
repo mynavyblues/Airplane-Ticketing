@@ -23,7 +23,7 @@ public class AirlineApp extends JFrame {
     private BookingsTab  bookingsTab;
 
     public AirlineApp() {
-        setTitle("✈  Airline Ticketing System");
+        setTitle("Airline Ticketing System");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(920, 620);
         setLocationRelativeTo(null);
@@ -35,12 +35,12 @@ public class AirlineApp extends JFrame {
         header.setPreferredSize(new Dimension(0, 60));
         header.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
 
-        JLabel logo = new JLabel("✈  AirlineMS  —  Ticketing Prototype");
+        JLabel logo = new JLabel("AirlineMS  —  Ticketing Prototype");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 20));
         logo.setForeground(WHITE);
         header.add(logo, BorderLayout.WEST);
 
-        JLabel hint = new JLabel("MySQL + Swing");
+        JLabel hint = new JLabel("Group 7");
         hint.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         hint.setForeground(new Color(0x90A4B7));
         header.add(hint, BorderLayout.EAST);
@@ -54,9 +54,9 @@ public class AirlineApp extends JFrame {
         bookingTab  = new BookingTab(this);
         bookingsTab = new BookingsTab(this);
 
-        tabs.addTab("  ✈ Flights  ",    flightsTab);
-        tabs.addTab("  🎫 Book Ticket  ", bookingTab);
-        tabs.addTab("  📋 Bookings  ",   bookingsTab);
+        tabs.addTab(" Flights  ",    flightsTab);
+        tabs.addTab(" Book Ticket  ", bookingTab);
+        tabs.addTab(" Bookings  ",   bookingsTab);
 
         add(header, BorderLayout.NORTH);
         add(tabs,   BorderLayout.CENTER);
@@ -96,9 +96,14 @@ public class AirlineApp extends JFrame {
             bottom.setBackground(BG);
 
             // ─ Add flight form ─────────────────────────────────────────────
-            JPanel addForm = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            JPanel addForm = new JPanel();
+            addForm.setLayout(new BoxLayout(addForm, BoxLayout.Y_AXIS));
             addForm.setBackground(WHITE);
             addForm.setBorder(BorderFactory.createTitledBorder("Add New Flight"));
+            addForm.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder("Add New Flight"),
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)
+            ));
 
             JTextField tFlightNo = field(8);  tFlightNo.setText("AIR-005");
             JTextField tOrigin   = field(10); tOrigin.setText("Manila");
@@ -107,13 +112,25 @@ public class AirlineApp extends JFrame {
             JTextField tSeats    = field(4);  tSeats.setText("50");
             JTextField tPrice    = field(8);  tPrice.setText("11000");
 
-            addForm.add(lbl("Flight#:")); addForm.add(tFlightNo);
-            addForm.add(lbl("From:"));   addForm.add(tOrigin);
-            addForm.add(lbl("To:"));     addForm.add(tDest);
-            addForm.add(lbl("Depart (yyyy-MM-dd HH:mm:ss):")); addForm.add(tDepart);
-            addForm.add(lbl("Seats:")); addForm.add(tSeats);
-            addForm.add(lbl("Price:")); addForm.add(tPrice);
+            // Row 1: Flight# and From
+            JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            row1.setBackground(WHITE);
+            row1.add(lbl("Flight#:")); row1.add(tFlightNo);
+            row1.add(lbl("From:"));   row1.add(tOrigin);
+            row1.add(lbl("To:"));     row1.add(tDest);
+            addForm.add(row1);
 
+            // Row 2: Depart, Seats, Price
+            JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            row2.setBackground(WHITE);
+            row2.add(lbl("Depart (yyyy-MM-dd HH:mm:ss):")); row2.add(tDepart);
+            row2.add(lbl("Seats:")); row2.add(tSeats);
+            row2.add(lbl("Price:")); row2.add(tPrice);
+            addForm.add(row2);
+
+            // Row 3: Add Button
+            JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            row3.setBackground(WHITE);
             JButton addBtn = btn("+ Add Flight", GREEN);
             addBtn.addActionListener(e -> {
                 try {
@@ -131,10 +148,11 @@ public class AirlineApp extends JFrame {
                     showMsg(app, "Seats and Price must be numbers.", true);
                 }
             });
-            addForm.add(addBtn);
+            row3.add(addBtn);
+            addForm.add(row3);
 
             // ─ Delete button ────────────────────────────────────────────────
-            JButton delBtn = btn("🗑 Delete Selected", RED);
+            JButton delBtn = btn("Delete Selected", RED);
             delBtn.addActionListener(e -> {
                 int row = table.getSelectedRow();
                 if (row < 0) { showMsg(app, "Select a flight first.", true); return; }
