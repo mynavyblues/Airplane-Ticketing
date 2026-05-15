@@ -288,13 +288,13 @@ public class AirlineApp extends JFrame {
                 int bookingId = Database.bookFlight(flightId, name, seat);
                 if (bookingId > 0) {
                     resultLbl.setForeground(GREEN);
-                    resultLbl.setText("✔  Booked! Booking ID: " + bookingId + "  — Passenger: " + name + "  — Seat: " + seat);
+                    resultLbl.setText("Booked! Booking ID: " + bookingId + "  — Passenger: " + name + "  — Seat: " + seat);
                     tName.setText("");
                     tSeat.setText("");
                     app.refreshAll();
                 } else {
                     resultLbl.setForeground(RED);
-                    resultLbl.setText("✘  Booking failed. Flight may be full.");
+                    resultLbl.setText("Booking failed. Flight may be full.");
                 }
             });
 
@@ -338,8 +338,8 @@ public class AirlineApp extends JFrame {
             JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT));
             south.setBackground(BG);
 
-            JButton refreshBtn = btn("↻ Refresh", BLUE);
-            JButton cancelBtn  = btn("✘ Cancel Booking", RED);
+            JButton refreshBtn = btn("Refresh", BLUE);
+            JButton cancelBtn  = btn("Cancel Booking", RED);
 
             refreshBtn.addActionListener(e -> refresh());
             cancelBtn.addActionListener(e -> {

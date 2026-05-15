@@ -272,9 +272,9 @@ public class AdminApp {
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
         stats.add(statCard("Total Flights",   String.valueOf(flights.size()),   "", ADM_LIGHT, ADM_ACCENT));
-        stats.add(statCard("Total Bookings",  String.valueOf(bookings.size()),  "📋", BLUE_LIGHT, BLUE));
-        stats.add(statCard("Confirmed",       countStatus("Confirmed"),         "✅", SUCCESS_BG, SUCCESS_FG));
-        stats.add(statCard("Full Flights",    countFull(),                      "🚫", ERROR_BG, ERROR_FG));
+        stats.add(statCard("Total Bookings",  String.valueOf(bookings.size()),  "", BLUE_LIGHT, BLUE));
+        stats.add(statCard("Confirmed",       countStatus("Confirmed"),         "", SUCCESS_BG, SUCCESS_FG));
+        stats.add(statCard("Full Flights",    countFull(),                      "", ERROR_BG, ERROR_FG));
         inner.add(stats);
         inner.add(Box.createVerticalStrut(24));
 
@@ -381,7 +381,7 @@ public class AdminApp {
         JPanel delRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         delRow.setOpaque(false);
         delRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JButton delBtn = dangerButton("🗑  Delete Selected Flight");
+        JButton delBtn = dangerButton("Delete Selected Flight");
         JPanel delBanner = makeBanner();
         delBanner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
 
@@ -500,7 +500,7 @@ public class AdminApp {
                 BorderFactory.createLineBorder(new Color(253, 211, 77), 1, true),
                 new EmptyBorder(8, 12, 8, 12)));
         infoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        JLabel infoLbl = new JLabel("⚠  Admin validation: seat availability and client ID will be checked before saving.");
+        JLabel infoLbl = new JLabel("Admin validation: seat availability and client ID will be checked before saving.");
         infoLbl.setFont(F_SMALL);
         infoLbl.setForeground(WARN_FG);
         infoBox.add(infoLbl, BorderLayout.CENTER);
@@ -520,7 +520,7 @@ public class AdminApp {
         gc.gridy = 3; gc.insets = new Insets(0, 18, 10, 18);
         formCard.add(infoBox, gc);
 
-        JButton bookBtn = accentButton("✔  Confirm Booking");
+        JButton bookBtn = accentButton("Confirm Booking");
         gc.gridy = 4; gc.fill = GridBagConstraints.NONE;
         gc.anchor = GridBagConstraints.CENTER;
         gc.insets = new Insets(4, 18, 4, 18);
@@ -635,8 +635,8 @@ public class AdminApp {
         actionRow.setOpaque(false);
         actionRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JButton cancelBtn  = dangerButton("✕  Cancel Selected Booking");
-        JButton refreshBtn = ghostButton("↻  Refresh");
+        JButton cancelBtn  = dangerButton("Cancel Selected Booking");
+        JButton refreshBtn = ghostButton("Refresh");
         JPanel actionBanner = makeBanner();
 
         cancelBtn.addActionListener(e -> {
@@ -889,7 +889,7 @@ public class AdminApp {
                 new EmptyBorder(7, 12, 7, 12)));
         Component[] comps = banner.getComponents();
         if (comps.length >= 2) {
-            ((JLabel) comps[0]).setText(success ? "✓ " : "✕ ");
+            ((JLabel) comps[0]).setText("");
             ((JLabel) comps[0]).setForeground(success ? SUCCESS_FG : ERROR_FG);
             ((JLabel) comps[1]).setText(msg);
             ((JLabel) comps[1]).setFont(F_PLAIN);

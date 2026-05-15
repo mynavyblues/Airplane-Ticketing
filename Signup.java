@@ -120,7 +120,7 @@ public class Signup {
         banner.setVisible(false);
         banner.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel bannerIcon = new JLabel("✓");
+        JLabel bannerIcon = new JLabel("");
         bannerIcon.setFont(FONT_BOLD);
         bannerIcon.setForeground(SUCCESS_FG);
         JLabel bannerText = new JLabel("Signup successful!");
@@ -214,13 +214,13 @@ public class Signup {
             if (username.isEmpty() || password.isEmpty()) {
                 banner.setBackground(ERROR_BG);
                 bannerIcon.setForeground(ERROR_FG);
-                bannerIcon.setText("✕");
+                bannerIcon.setText("");
                 bannerText.setForeground(ERROR_FG);
                 bannerText.setText("Please enter a username and password.");
             } else {
                 banner.setBackground(SUCCESS_BG);
                 bannerIcon.setForeground(SUCCESS_FG);
-                bannerIcon.setText("✓");
+                bannerIcon.setText("");
                 bannerText.setForeground(SUCCESS_FG);
                 bannerText.setText("Signup successful for: " + username);
             }

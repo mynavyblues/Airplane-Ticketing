@@ -227,7 +227,7 @@ public class Clientside {
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
         stats.add(statCard("My Bookings", "3", ""));
-        stats.add(statCard("Upcoming Flights", "2", "📅"));
+        stats.add(statCard("Upcoming Flights", "2", ""));
         inner.add(stats);
         inner.add(Box.createVerticalStrut(24));
 
@@ -335,7 +335,6 @@ public class Clientside {
         JLabel bannerTxt = new JLabel("Booking confirmed! Check My Bookings for details.");
         bannerTxt.setFont(F_PLAIN);
         bannerTxt.setForeground(BLUE);
-        banner.add(new JLabel("✓ "));
         banner.add(bannerTxt);
         inner.add(banner);
 
