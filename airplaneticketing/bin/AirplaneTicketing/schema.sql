@@ -1,0 +1,53 @@
+-- Run this once in MySQL before launching the app.
+CREATE DATABASE IF NOT EXISTS airline_db;
+USE airline_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    username    VARCHAR(50)  NOT NULL UNIQUE,
+    password    VARCHAR(64)  NOT NULL,
+    role        VARCHAR(20)  NOT NULL DEFAULT 'client',
+    full_name   VARCHAR(100),
+    birthdate   DATE,
+    gender      VARCHAR(20),
+    address     VARCHAR(255),
+    email       VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS flights (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    flight_no   VARCHAR(20)   NOT NULL,
+    origin      VARCHAR(50)   NOT NULL,
+    destination VARCHAR(50)   NOT NULL,
+    departure   DATETIME      NOT NULL,
+    seats       INT           NOT NULL DEFAULT 50,
+    price       DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    flight_id      INT          NOT NULL,
+    user_id        INT          NOT NULL,
+    passenger_name VARCHAR(100) NOT NULL,
+    seat_no        VARCHAR(5)   NOT NULL,
+    status         VARCHAR(20)  NOT NULL DEFAULT 'confirmed',
+    booked_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (flight_id) REFERENCES flights(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT           NOT NULL,
+    amount     DECIMAL(10,2) NOT NULL,
+    method     VARCHAR(50)   NOT NULL,
+    status     VARCHAR(20)   NOT NULL DEFAULT 'paid',
+    paid_at    TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (booking_id) REFERENCES bookings(id)
+);
+
+INSERT INTO flights (flight_no, origin, destination, departure, seats, price) VALUES
+  ('AIR-001', 'Manila', 'Cebu', '2026-06-10 08:00:00', 50, 1500.00),
+  ('AIR-002', 'Manila', 'Singapore', '2026-06-11 10:30:00', 30, 6800.00),
+  ('AIR-003', 'Cebu', 'Tokyo', '2026-06-12 14:00:00', 40, 12500.00),
+  ('AIR-004', 'Manila', 'Hong Kong', '2026-06-13 07:15:00', 35, 5200.00);
