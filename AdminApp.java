@@ -1,9 +1,11 @@
-import java.awt.*;
-import java.awt.event.*;
-import java.util.ArrayList;
+package AirplaneTicketing;
+
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
 
 public class AdminApp {
 
@@ -35,9 +37,10 @@ public class AdminApp {
     static final Font F_LABEL  = new Font("Segoe UI", Font.BOLD,   12);
     static final Font F_H2     = new Font("Segoe UI", Font.BOLD,   16);
     static final Font F_HERO   = new Font("Segoe UI", Font.BOLD,   28);
+	private static final String RebookingData = null;
 
     // ── Shared state ──────────────────────────────────────────────────────────
-    static String adminName = "Admin — John Cena";
+    static String adminName = "Admin — Maria Santos";
     static CardLayout cardLayout;
     static JPanel pageContainer;
 
@@ -86,10 +89,11 @@ public class AdminApp {
             pageContainer = new JPanel(cardLayout);
             pageContainer.setBackground(BG);
 
-            pageContainer.add(buildDashboardPage(), "dashboard");
-            pageContainer.add(buildFlightsPage(),   "flights");
-            pageContainer.add(buildBookTicketPage(),"bookticket");
-            pageContainer.add(buildAllBookingsPage(),"allbookings");
+            pageContainer.add(buildDashboardPage(),      "dashboard");
+            pageContainer.add(buildFlightsPage(),         "flights");
+            pageContainer.add(buildBookTicketPage(),      "bookticket");
+            pageContainer.add(buildAllBookingsPage(),     "allbookings");
+            pageContainer.add(buildReschedulePage(),      "reschedule");
 
             root.add(pageContainer, BorderLayout.CENTER);
             root.add(buildStatusBar(), BorderLayout.SOUTH);
@@ -112,7 +116,7 @@ public class AdminApp {
         // Logo + admin badge
         JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         logoPanel.setOpaque(false);
-        JLabel logo = new JLabel("SkyWay Admin");
+        JLabel logo = new JLabel("✈  SkyWay Admin");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 18));
         logo.setForeground(Color.WHITE);
         JLabel badge = new JLabel("  ADMIN  ");
@@ -128,8 +132,8 @@ public class AdminApp {
         // Nav links
         JPanel links = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
         links.setBackground(ADM_NAV);
-        String[] labels = {"Dashboard", "Tab 1 — Flights", "Tab 2 — Book Ticket", "Tab 3 — All Bookings"};
-        String[] keys   = {"dashboard", "flights", "bookticket", "allbookings"};
+        String[] labels = {"Dashboard", "Tab 1 — Flights", "Tab 2 — Book Ticket", "Tab 3 — All Bookings", "Reschedule Requests"};
+        String[] keys   = {"dashboard", "flights", "bookticket", "allbookings", "reschedule"};
         for (int i = 0; i < labels.length; i++) {
             links.add(navButton(labels[i], keys[i]));
         }
@@ -239,7 +243,7 @@ public class AdminApp {
         JPanel heroText = new JPanel();
         heroText.setOpaque(false);
         heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
-        JLabel heroTitle = new JLabel("Welcome, " + adminName);
+        JLabel heroTitle = new JLabel("Welcome, " + adminName + " ✈");
         heroTitle.setFont(F_HERO);
         heroTitle.setForeground(Color.WHITE);
         JLabel heroSub = new JLabel("You have full admin access. Manage flights, bookings, and clients.");
@@ -267,14 +271,15 @@ public class AdminApp {
         inner.add(pageTitle("System Overview"));
         inner.add(Box.createVerticalStrut(12));
 
-        JPanel stats = new JPanel(new GridLayout(1, 4, 16, 0));
+        JPanel stats = new JPanel(new GridLayout(1, 5, 16, 0));
         stats.setOpaque(false);
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
-        stats.add(statCard("Total Flights",   String.valueOf(flights.size()),   "", ADM_LIGHT, ADM_ACCENT));
-        stats.add(statCard("Total Bookings",  String.valueOf(bookings.size()),  "", BLUE_LIGHT, BLUE));
-        stats.add(statCard("Confirmed",       countStatus("Confirmed"),         "", SUCCESS_BG, SUCCESS_FG));
-        stats.add(statCard("Full Flights",    countFull(),                      "", ERROR_BG, ERROR_FG));
+        stats.add(statCard("Total Flights",      String.valueOf(flights.size()),          "✈",  ADM_LIGHT,  ADM_ACCENT));
+        stats.add(statCard("Total Bookings",     String.valueOf(bookings.size()),          "📋", BLUE_LIGHT, BLUE));
+        stats.add(statCard("Confirmed",          countStatus("Confirmed"),                "✅", SUCCESS_BG, SUCCESS_FG));
+        stats.add(statCard("Full Flights",       countFull(),                             "🚫", ERROR_BG,   ERROR_FG));
+        Component component = stats.add(statCard("Pending Reschedules",String.valueOf(RebookingData()),"🕐", WARN_BG,    WARN_FG));
         inner.add(stats);
         inner.add(Box.createVerticalStrut(24));
 
@@ -290,7 +295,12 @@ public class AdminApp {
         return scrollWrap(page);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
+    private static char[] RebookingData() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	// ══════════════════════════════════════════════════════════════════════════
     // PAGE: TAB 1 — FLIGHTS (Add / Delete)
     // ══════════════════════════════════════════════════════════════════════════
     static JPanel buildFlightsPage() {
@@ -381,7 +391,7 @@ public class AdminApp {
         JPanel delRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         delRow.setOpaque(false);
         delRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JButton delBtn = dangerButton("Delete Selected Flight");
+        JButton delBtn = dangerButton("🗑  Delete Selected Flight");
         JPanel delBanner = makeBanner();
         delBanner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
 
@@ -500,7 +510,7 @@ public class AdminApp {
                 BorderFactory.createLineBorder(new Color(253, 211, 77), 1, true),
                 new EmptyBorder(8, 12, 8, 12)));
         infoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        JLabel infoLbl = new JLabel("Admin validation: seat availability and client ID will be checked before saving.");
+        JLabel infoLbl = new JLabel("⚠  Admin validation: seat availability and client ID will be checked before saving.");
         infoLbl.setFont(F_SMALL);
         infoLbl.setForeground(WARN_FG);
         infoBox.add(infoLbl, BorderLayout.CENTER);
@@ -520,7 +530,7 @@ public class AdminApp {
         gc.gridy = 3; gc.insets = new Insets(0, 18, 10, 18);
         formCard.add(infoBox, gc);
 
-        JButton bookBtn = accentButton("Confirm Booking");
+        JButton bookBtn = accentButton("✔  Confirm Booking");
         gc.gridy = 4; gc.fill = GridBagConstraints.NONE;
         gc.anchor = GridBagConstraints.CENTER;
         gc.insets = new Insets(4, 18, 4, 18);
@@ -635,8 +645,8 @@ public class AdminApp {
         actionRow.setOpaque(false);
         actionRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JButton cancelBtn  = dangerButton("Cancel Selected Booking");
-        JButton refreshBtn = ghostButton("Refresh");
+        JButton cancelBtn  = dangerButton("✕  Cancel Selected Booking");
+        JButton refreshBtn = ghostButton("↻  Refresh");
         JPanel actionBanner = makeBanner();
 
         cancelBtn.addActionListener(e -> {
@@ -699,8 +709,181 @@ public class AdminApp {
     }
 
     // ══════════════════════════════════════════════════════════════════════════
+    // PAGE: RESCHEDULE REQUESTS
+    // ══════════════════════════════════════════════════════════════════════════
+    static JPanel buildReschedulePage() {
+        JPanel page = new JPanel(new BorderLayout());
+        page.setBackground(BG);
+
+        JPanel inner = new JPanel();
+        inner.setBackground(BG);
+        inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
+        inner.setBorder(new EmptyBorder(28, 28, 28, 28));
+
+        inner.add(pageHeader("Reschedule Requests",
+                "Review, approve or reject reschedule requests submitted by clients"));
+        inner.add(Box.createVerticalStrut(20));
+
+        // ── Summary chips ────────────────────────────────────────────────────
+        JPanel chips = new JPanel(new GridLayout(1, 3, 16, 0));
+        chips.setOpaque(false);
+        chips.setAlignmentX(Component.LEFT_ALIGNMENT);
+        chips.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+        chips.add(statCard("Pending",  String.valueOf(RebookingData()),  "🕐", WARN_BG,    WARN_FG));
+        chips.add(statCard("Approved", String.valueOf(RebookingData()), "✅", SUCCESS_BG, SUCCESS_FG));
+        chips.add(statCard("Rejected", String.valueOf(RebookingData()), "✕",  ERROR_BG,   ERROR_FG));
+        inner.add(chips);
+        inner.add(Box.createVerticalStrut(22));
+
+        // ── Warning note ─────────────────────────────────────────────────────
+        RoundedPanel infoBox = new RoundedPanel(8, WARN_BG);
+        infoBox.setLayout(new BorderLayout());
+        infoBox.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(253, 211, 77), 1, true),
+                new EmptyBorder(9, 14, 9, 14)));
+        infoBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JLabel infoLbl = new JLabel(
+            "⚠  Approving a request will update the booking date in the client record. Rejection retains the original date.");
+        infoLbl.setFont(F_SMALL);
+        infoLbl.setForeground(WARN_FG);
+        infoBox.add(infoLbl, BorderLayout.CENTER);
+        inner.add(infoBox);
+        inner.add(Box.createVerticalStrut(14));
+
+        // ── Requests table ───────────────────────────────────────────────────
+        String[] rCols = {"Booking ID", "Flight", "Route", "Original Date",
+                          "Requested Date", "Reason", "Passenger", "Status"};
+
+        DefaultTableModel rescheduleModel = new DefaultTableModel(rescheduleRows(rCols.length), rCols) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable rescheduleTable = buildTable(rescheduleModel);
+        inner.add(tableWrap(rescheduleTable));
+        inner.add(Box.createVerticalStrut(12));
+
+        // ── Action row ───────────────────────────────────────────────────────
+        JPanel actRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        actRow.setOpaque(false);
+        actRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton approveBtn  = accentButton("✔  Approve");
+        JButton rejectBtn   = dangerButton("✕  Reject");
+        JButton refreshBtn  = ghostButton("↻  Refresh");
+        JPanel  rBanner     = makeBanner();
+        rBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        approveBtn.addActionListener(e -> {
+            int row = rescheduleTable.getSelectedRow();
+            if (row < 0) { showBanner(rBanner, false, "Select a request row first."); return; }
+            String status = (String) rescheduleModel.getValueAt(row, 7);
+            if (!status.equals("Pending")) { showBanner(rBanner, false, "Only Pending requests can be actioned."); return; }
+
+            // Prompt for optional admin note
+            String note = JOptionPane.showInputDialog(null,
+                "Optional note to client (leave blank for default):", "Approve — Admin Note",
+                JOptionPane.PLAIN_MESSAGE);
+            if (note == null) return; // cancelled
+
+            String bid     = (String) rescheduleModel.getValueAt(row, 0);
+            String newDate = (String) rescheduleModel.getValueAt(row, 4);
+
+            // Approve in shared store
+            for (int i = 0; i < RebookingData.requests.size(); i++) {
+                String[] r = RebookingData.requests.get(i);
+                if (r[0].equals(bid) && r[6].equals("Pending")) {
+                    RebookingData();
+                    break;
+                }
+            }
+            // Update booking date in client-side BOOKINGS array
+            final String AirlineApp = null; {
+            	Object[] bk;
+            	if (bk[0].equals(bid)) { bk[3] = newDate; break; }
+            	}
+            // Refresh table + chips
+            rescheduleModel.setDataVector(rescheduleRows(rCols.length), rCols);
+            refreshChips(chips);
+            showBanner(rBanner, true, "✔  Approved: " + bid + " — new date set to " + newDate);
+        });
+
+        rejectBtn.addActionListener(e -> {
+            int row = rescheduleTable.getSelectedRow();
+            if (row < 0) { showBanner(rBanner, false, "Select a request row first."); return; }
+            String status = (String) rescheduleModel.getValueAt(row, 7);
+            if (!status.equals("Pending")) { showBanner(rBanner, false, "Only Pending requests can be actioned."); return; }
+
+            String note = JOptionPane.showInputDialog(null,
+                "Reason for rejection (shown to client):", "Reject — Admin Note",
+                JOptionPane.PLAIN_MESSAGE);
+            if (note == null) return;
+
+            String bid = (String) rescheduleModel.getValueAt(row, 0);
+            for (int i = 0; i < RebookingData.requests.size(); i++) {
+                String[] r = RebookingData.requests.get(i);
+                if (r[0].equals(bid) && r[6].equals("Pending")) {
+                    RebookingData.reject(i, note);
+                    break;
+                }
+            }
+            rescheduleModel.setDataVector(rescheduleRows(rCols.length), rCols);
+            refreshChips(chips);
+            showBanner(rBanner, false, "✕  Rejected: " + bid + " — original date retained.");
+        });
+
+        refreshBtn.addActionListener(e -> {
+            rescheduleModel.setDataVector(rescheduleRows(rCols.length), rCols);
+            refreshChips(chips);
+            showBanner(rBanner, true, "List refreshed — " + RebookingData() + " pending.");
+        });
+
+        actRow.add(approveBtn);
+        actRow.add(rejectBtn);
+        actRow.add(refreshBtn);
+        inner.add(actRow);
+        inner.add(Box.createVerticalStrut(6));
+        inner.add(rBanner);
+
+        page.add(inner, BorderLayout.NORTH);
+        return scrollWrap(page);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
     // DATA HELPERS
     // ══════════════════════════════════════════════════════════════════════════
+
+    /** Build table rows from RebookingData.requests — cols: BID, FID, Route, OldDate, NewDate, Reason, Passenger, Status */
+    static Object[][] rescheduleRows(int colCount) {
+        java.util.List<String[]> reqs = RebookingData;
+        if (reqs.isEmpty()) return new Object[0][colCount];
+        Object[][] rows = new Object[reqs.size()][colCount];
+        for (int i = 0; i < reqs.size(); i++) {
+            String[] r = reqs.get(i);
+            // r: [0]bid [1]fid [2]route [3]origDate [4]reqDate [5]reason [6]status [7]adminNote [8]passenger
+            rows[i] = new Object[]{ r[0], r[1], r[2], r[3], r[4], r[5], r[8], r[6] };
+        }
+        return rows;
+    }
+
+    /** Refresh the 3 summary chip labels after an approve/reject action */
+    static void refreshChips(JPanel chips) {
+        // chips has 3 RoundedPanel children — each has val label at index 1
+        Component[] panels = chips.getComponents();
+        if (panels.length < 3) return;
+        long[] counts = { RebookingData.countPending(), RebookingData.countApproved(), RebookingData.countRejected() };
+        for (int i = 0; i < 3; i++) {
+            if (panels[i] instanceof JPanel) {
+                Component[] kids = ((JPanel) panels[i]).getComponents();
+                // statCard layout: [icon, strut, val, strut, label]
+                if (kids.length >= 3 && kids[2] instanceof JLabel) {
+                    ((JLabel) kids[2]).setText(String.valueOf(counts[i]));
+                }
+            }
+        }
+        chips.revalidate();
+        chips.repaint();
+    }
+
     static Object[][] flightsToRows() {
         Object[][] rows = new Object[flights.size()][];
         for (int i = 0; i < flights.size(); i++) rows[i] = flights.get(i);
@@ -889,7 +1072,7 @@ public class AdminApp {
                 new EmptyBorder(7, 12, 7, 12)));
         Component[] comps = banner.getComponents();
         if (comps.length >= 2) {
-            ((JLabel) comps[0]).setText("");
+            ((JLabel) comps[0]).setText(success ? "✓ " : "✕ ");
             ((JLabel) comps[0]).setForeground(success ? SUCCESS_FG : ERROR_FG);
             ((JLabel) comps[1]).setText(msg);
             ((JLabel) comps[1]).setFont(F_PLAIN);
