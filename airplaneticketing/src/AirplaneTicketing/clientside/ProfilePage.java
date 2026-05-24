@@ -1,6 +1,7 @@
 package AirplaneTicketing.clientside;
 
 import AirplaneTicketing.Database;
+import AirplaneTicketing.Login;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -127,7 +128,7 @@ public class ProfilePage {
                             fullNameF.getText().trim(), emailF.getText().trim(),
                             addressF.getText().trim(), genderF.getText().trim(),
                             bdF.getText().trim());
-                }
+                }	
                 @Override protected void done() {
                     frame.setCursor(Cursor.getDefaultCursor());
                     try {
@@ -153,8 +154,30 @@ public class ProfilePage {
         formCard.add(Box.createVerticalStrut(8));
         formCard.add(saveBanner);
         inner.add(formCard);
+        inner.add(Box.createVerticalStrut(20));
 
-        page.add(inner, BorderLayout.NORTH);
-        return scrollWrap(page);
+     // ── Logout Button ─────────────────────────────────────────────
+     JPanel logoutRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+     logoutRow.setOpaque(false);
+     logoutRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+     JButton logoutBtn = blueButton("Log Out");
+     logoutBtn.setFont(F_BOLD);
+     logoutBtn.setPreferredSize(new Dimension(110, 40));
+
+     logoutBtn.addActionListener(e -> {
+         frame.dispose(); // close current client window
+
+         SwingUtilities.invokeLater(() -> {
+             new Login().setVisible(true); // go back to login page
+         });
+     });
+
+     logoutRow.add(logoutBtn);
+     inner.add(logoutRow);
+
+     page.add(inner, BorderLayout.NORTH);
+     return scrollWrap(page);
+
     }
 }

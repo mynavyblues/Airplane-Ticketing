@@ -66,12 +66,13 @@ public class Clientside {
         nav.setPreferredSize(new Dimension(0, 58));
         nav.setBorder(new EmptyBorder(0, 20, 0, 20));
 
-        JLabel logo = new JLabel("✈  SkyWay Airlines");
+        JLabel logo = new JLabel("SkyWay Airlines");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 18));
         logo.setForeground(Color.WHITE);
         nav.add(logo, BorderLayout.WEST);
 
         JPanel links = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        links.setBorder(new EmptyBorder(12, 0, 0, 0));
         links.setBackground(NAV_BG);
         String[] labels = {"Dashboard", "Flights", "Book Ticket", "My Bookings", "Profile"};
         String[] keys   = {"dashboard", "flights", "book",        "bookings",    "profile"};
