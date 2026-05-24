@@ -143,12 +143,41 @@ public class Signup extends JFrame {
         body.add(sectionLabel("Account details"));
         body.add(Box.createVerticalStrut(10));
 
-        JTextField    userText = styledField("e.g. john_doe");
+        JTextField userText = styledField("e.g. john_doe");
         JPasswordField passText = styledPassword("Create a password");
+
+        JPanel passwordRow = new JPanel(new BorderLayout());
+        passwordRow.setBackground(CARD_BG);
+        passwordRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+
+        // Show password button
+        
+        JButton showPasswordBtn = new JButton("Show");
+        showPasswordBtn.setFont(FONT_SMALL);
+        showPasswordBtn.setFocusPainted(false);
+        showPasswordBtn.setBorderPainted(false);
+        showPasswordBtn.setContentAreaFilled(false);
+        showPasswordBtn.setForeground(BLUE);
+        showPasswordBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        showPasswordBtn.setPreferredSize(new Dimension(70, 40));
+
+        showPasswordBtn.addActionListener(e -> {
+            if (passText.getEchoChar() == (char) 0) {
+                passText.setEchoChar('*');
+                showPasswordBtn.setText("Show");
+            } else {
+                passText.setEchoChar((char) 0);
+                showPasswordBtn.setText("Hide");
+            }
+        });
+
+        // Add password field + button
+        passwordRow.add(passText, BorderLayout.CENTER);
+        passwordRow.add(showPasswordBtn, BorderLayout.EAST);
 
         body.add(fieldRow("Username", userText));
         body.add(Box.createVerticalStrut(12));
-        body.add(fieldRow("Password", passText));
+        body.add(fieldRow("Password", passwordRow));
         body.add(Box.createVerticalStrut(20));
 
         body.add(divider());

@@ -45,7 +45,7 @@ public class Login extends JFrame {
         JPanel centered = new JPanel(new GridBagLayout());
         centered.setBackground(BG);
         centered.setBorder(new EmptyBorder(32, 24, 32, 24));
-
+        
         // ── Card ─────────────────────────────────────────────────────────────
         Signup.RoundedPanel card = new Signup.RoundedPanel(18, CARD_BG);
         card.setLayout(new BorderLayout());
@@ -126,9 +126,48 @@ public class Login extends JFrame {
         body.add(labeledField("Username", usernameField));
         body.add(Box.createVerticalStrut(12));
 
-        // ── Password ─────────────────────────────────────────────────────────
+     // ── Password ─────────────────────────────────────────────────────────
         passwordField = styledPassword("Enter your password");
-        body.add(labeledField("Password", passwordField));
+
+  
+        JPanel passwordRow = new JPanel(new BorderLayout());
+        passwordRow.setBackground(CARD_BG);
+        passwordRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        passwordRow.setPreferredSize(new Dimension(0, 40));
+        
+        passwordRow.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_CLR, 1, true),
+                new EmptyBorder(0, 0, 0, 5)
+        ));
+
+     
+        passwordField.setBorder(new EmptyBorder(4, 10, 4, 10));
+
+   
+        JButton showPasswordBtn = new JButton("Show");
+        showPasswordBtn.setFont(FONT_SMALL);
+        showPasswordBtn.setFocusPainted(false);
+        showPasswordBtn.setBorderPainted(false);
+        showPasswordBtn.setContentAreaFilled(false);
+        showPasswordBtn.setForeground(BLUE);
+        showPasswordBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        showPasswordBtn.setPreferredSize(new Dimension(70, 40));
+
+        showPasswordBtn.addActionListener(e -> {
+            if (passwordField.getEchoChar() == (char) 0) {
+                passwordField.setEchoChar('*');
+                showPasswordBtn.setText("Show");
+            } else {
+                passwordField.setEchoChar((char) 0);
+                showPasswordBtn.setText("Hide");
+            }
+        });
+
+        passwordRow.add(passwordField, BorderLayout.CENTER);
+        passwordRow.add(showPasswordBtn, BorderLayout.EAST);
+
+   
+        body.add(labeledField("Password", passwordRow));
         body.add(Box.createVerticalStrut(24));
 
         // ── Login button ─────────────────────────────────────────────────────
@@ -272,6 +311,7 @@ public class Login extends JFrame {
             }
         };
         styleInput(f);
+        f.setEchoChar('*');
         return f;
     }
 
