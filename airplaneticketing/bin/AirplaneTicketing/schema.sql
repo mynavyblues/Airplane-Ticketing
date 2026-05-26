@@ -30,24 +30,40 @@ CREATE TABLE IF NOT EXISTS bookings (
     user_id        INT          NOT NULL,
     passenger_name VARCHAR(100) NOT NULL,
     seat_no        VARCHAR(5)   NOT NULL,
-    status         VARCHAR(20)  NOT NULL DEFAULT 'confirmed',
+    -- 'pending_payment' = client submitted, awaiting admin confirmation
+    -- 'confirmed'       = admin confirmed payment, booking is live
+    -- 'cancelled'       = cancelled by client or admin
+    status         VARCHAR(20)  NOT NULL DEFAULT 'pending_payment',
     booked_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (flight_id) REFERENCES flights(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id)   REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS payments (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    booking_id INT           NOT NULL,
-    amount     DECIMAL(10,2) NOT NULL,
-    method     VARCHAR(50)   NOT NULL,
-    status     VARCHAR(20)   NOT NULL DEFAULT 'paid',
-    paid_at    TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (booking_id) REFERENCES bookings(id)
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id   INT           NOT NULL,
+    amount       DECIMAL(10,2) NOT NULL,
+    method       VARCHAR(50)   NOT NULL,
+    reference_no VARCHAR(100),          -- receipt / GCash ref / credit card ref
+    -- 'pending' = submitted by client, not yet verified
+    -- 'paid'    = confirmed by admin
+    -- 'refunded'= cancelled booking
+    status       VARCHAR(20)   NOT NULL DEFAULT 'pending',
+    paid_at      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (booking_id) REFERENCES payments(id)
 );
 
-INSERT INTO flights (flight_no, origin, destination, departure, seats, price) VALUES
-  ('AIR-001', 'Manila', 'Cebu', '2026-06-10 08:00:00', 50, 1500.00),
-  ('AIR-002', 'Manila', 'Singapore', '2026-06-11 10:30:00', 30, 6800.00),
-  ('AIR-003', 'Cebu', 'Tokyo', '2026-06-12 14:00:00', 40, 12500.00),
-  ('AIR-004', 'Manila', 'Hong Kong', '2026-06-13 07:15:00', 35, 5200.00);
+-- Default admin account (password: admin123)
+INSERT IGNORE INTO users (username, password, role, full_name, email)
+VALUES (
+    'admin',
+    '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+    'admin', 'System Administrator', 'admin@airline.com'
+);
+
+-- Sample flights
+INSERT IGNORE INTO flights (id, flight_no, origin, destination, departure, seats, price) VALUES
+  (1, 'AIR-001', 'Manila',    'Cebu',      '2026-06-10 08:00:00', 50, 1500.00),
+  (2, 'AIR-002', 'Manila',    'Singapore', '2026-06-11 10:30:00', 30, 6800.00),
+  (3, 'AIR-003', 'Cebu',      'Tokyo',     '2026-06-12 14:00:00', 40, 12500.00),
+  (4, 'AIR-004', 'Manila',    'Hong Kong', '2026-06-13 07:15:00', 35, 5200.00);
