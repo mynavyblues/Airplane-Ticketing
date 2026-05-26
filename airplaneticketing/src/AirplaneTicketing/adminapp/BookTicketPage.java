@@ -4,6 +4,7 @@ import AirplaneTicketing.Database;
 import java.awt.*;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.border.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import static AirplaneTicketing.adminapp.AdminUI.*;
@@ -26,8 +27,13 @@ public class BookTicketPage {
     }
 
     public JPanel build() {
-        JPanel page = page("Tab 2 - Payment Confirmation", "Review client payment submissions and confirm or reject");
-        JPanel inner = body(page);
+        // Build page manually so inner scrolls fully — AdminUI.page() clips at NORTH
+        JPanel inner = new JPanel();
+        inner.setBackground(BG);
+        inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
+        inner.setBorder(new EmptyBorder(28, 28, 28, 28));
+        inner.add(pageHeader("Tab 2 - Confirmations", "Confirm payments and approve or reject reschedule requests"));
+        inner.add(Box.createVerticalStrut(20));
 
         JPanel msg = banner();
         inner.add(msg);
@@ -183,7 +189,159 @@ public class BookTicketPage {
             detailCard.setVisible(false);
         });
 
-        return scrollWrap(page);
+        // ── SECTION 2: Reschedule Requests ────────────────────────────────────
+        inner.add(Box.createVerticalStrut(32));
+
+        JSeparator sep = new JSeparator();
+        sep.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        sep.setForeground(BORDER_CLR);
+        inner.add(sep);
+        inner.add(Box.createVerticalStrut(20));
+
+        inner.add(pageTitle("Pending Reschedule Requests"));
+        inner.add(Box.createVerticalStrut(6));
+
+        JLabel rescheduleNote = new JLabel(
+                "<html><i>Clients request a flight change from their My Bookings page. "
+                + "Approve to apply the new flight and seat, or reject to keep the original booking.</i></html>");
+        rescheduleNote.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        rescheduleNote.setForeground(TEXT_MUTED);
+        rescheduleNote.setAlignmentX(Component.LEFT_ALIGNMENT);
+        inner.add(rescheduleNote);
+        inner.add(Box.createVerticalStrut(12));
+
+        JPanel rescheduleMsg = banner();
+        inner.add(rescheduleMsg);
+        inner.add(Box.createVerticalStrut(8));
+
+        String[] rCols = {"Booking #", "Passenger", "Current Flight", "Current Route",
+                          "Current Seat", "→ New Flight", "→ New Route", "→ New Seat", "→ Departure"};
+        DefaultTableModel rModel = new DefaultTableModel(rescheduleRows(), rCols) {
+            @Override public boolean isCellEditable(int row, int col) { return false; }
+        };
+        JTable rTable = table(rModel);
+        rTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        JScrollPane rScroll = new JScrollPane(rTable);
+        rScroll.setBorder(BorderFactory.createLineBorder(BORDER_CLR, 1, true));
+        rScroll.setPreferredSize(new Dimension(0, 220));
+
+        RoundedPanel rTableWrap = new RoundedPanel(10, CARD_BG);
+        rTableWrap.setLayout(new BorderLayout());
+        rTableWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        rTableWrap.add(rScroll, BorderLayout.CENTER);
+        inner.add(rTableWrap);
+        inner.add(Box.createVerticalStrut(14));
+
+        JPanel rActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        rActions.setOpaque(false); rActions.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton approveRescheduleBtn = accentButton("✓  Approve Reschedule");
+        approveRescheduleBtn.setBackground(new Color(22, 128, 72));
+        JButton rejectRescheduleBtn  = dangerButton("✕  Reject Reschedule");
+        JButton refreshRescheduleBtn = ghostButton("Refresh");
+
+        rActions.add(approveRescheduleBtn);
+        rActions.add(rejectRescheduleBtn);
+        rActions.add(refreshRescheduleBtn);
+        inner.add(rActions);
+
+        // Approve reschedule
+        approveRescheduleBtn.addActionListener(e -> {
+            int sel = rTable.getSelectedRow();
+            if (sel < 0) { showBanner(rescheduleMsg, false, "Please select a reschedule request to approve."); return; }
+            int row       = rTable.convertRowIndexToModel(sel);
+            int bookingId = (Integer) rModel.getValueAt(row, 0);
+            String pass   = String.valueOf(rModel.getValueAt(row, 1));
+            String newFl  = String.valueOf(rModel.getValueAt(row, 5));
+            String newSeat= String.valueOf(rModel.getValueAt(row, 7));
+
+            int choice = JOptionPane.showConfirmDialog(frame,
+                    "<html>Approve reschedule for booking <b>#" + bookingId + "</b>?<br>"
+                    + "Passenger: <b>" + pass + "</b><br>"
+                    + "New flight: <b>" + newFl + "</b>  Seat: <b>" + newSeat + "</b><br><br>"
+                    + "The seat will be moved immediately.</html>",
+                    "Approve Reschedule", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) return;
+
+            frame.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            new SwingWorker<Boolean, Void>() {
+                @Override protected Boolean doInBackground() { return Database.approveReschedule(bookingId); }
+                @Override protected void done() {
+                    frame.setCursor(Cursor.getDefaultCursor());
+                    try {
+                        if (get()) {
+                            rModel.setDataVector(rescheduleRows(), rCols);
+                            showBanner(rescheduleMsg, true,
+                                    "Reschedule for booking #" + bookingId + " approved. Booking updated.");
+                            refreshAll.run();
+                        } else {
+                            showBanner(rescheduleMsg, false,
+                                    "Approval failed. The new flight may be full.");
+                        }
+                    } catch (Exception ex) { ex.printStackTrace(); }
+                }
+            }.execute();
+        });
+
+        // Reject reschedule
+        rejectRescheduleBtn.addActionListener(e -> {
+            int sel = rTable.getSelectedRow();
+            if (sel < 0) { showBanner(rescheduleMsg, false, "Please select a reschedule request to reject."); return; }
+            int row       = rTable.convertRowIndexToModel(sel);
+            int bookingId = (Integer) rModel.getValueAt(row, 0);
+            String pass   = String.valueOf(rModel.getValueAt(row, 1));
+
+            int choice = JOptionPane.showConfirmDialog(frame,
+                    "<html>Reject reschedule request for booking <b>#" + bookingId + "</b>?<br>"
+                    + "Passenger: <b>" + pass + "</b><br><br>"
+                    + "The original booking will remain unchanged.</html>",
+                    "Reject Reschedule", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) return;
+
+            frame.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            new SwingWorker<Boolean, Void>() {
+                @Override protected Boolean doInBackground() { return Database.rejectReschedule(bookingId); }
+                @Override protected void done() {
+                    frame.setCursor(Cursor.getDefaultCursor());
+                    try {
+                        if (get()) {
+                            rModel.setDataVector(rescheduleRows(), rCols);
+                            showBanner(rescheduleMsg, true,
+                                    "Reschedule request #" + bookingId + " rejected. Original booking kept.");
+                            refreshAll.run();
+                        } else {
+                            showBanner(rescheduleMsg, false, "Rejection failed. Please try again.");
+                        }
+                    } catch (Exception ex) { ex.printStackTrace(); }
+                }
+            }.execute();
+        });
+
+        refreshRescheduleBtn.addActionListener(e -> rModel.setDataVector(rescheduleRows(), rCols));
+
+        // Wrap inner in a scroll pane so both sections are reachable
+        JScrollPane pageScroll = new JScrollPane(inner);
+        pageScroll.setBorder(null);
+        pageScroll.getVerticalScrollBar().setUnitIncrement(16);
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(BG);
+        wrapper.add(pageScroll, BorderLayout.CENTER);
+        return wrapper;
+    }
+
+    private Object[][] rescheduleRows() {
+        List<Database.RescheduleRequest> list = Database.getPendingReschedules();
+        Object[][] rows = new Object[list.size()][9];
+        for (int i = 0; i < list.size(); i++) {
+            Database.RescheduleRequest r = list.get(i);
+            rows[i] = new Object[]{
+                r.bookingId, r.passengerName,
+                r.currentFlightNo, r.currentRoute(), r.currentSeatNo,
+                r.newFlightNo, r.newRoute(), r.newSeatNo, r.newDeparture
+            };
+        }
+        return rows;
     }
 
     private Object[][] pendingRows() {

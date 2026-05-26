@@ -7,6 +7,6 @@
 	</classpathentry>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="lib" path="C:/Program Files (x86)/MySQL/Connector J 9.7/mysql-connector-j-9.7.0.jar"/>
-	<classpathentry kind="lib" path="C:/Users/loisa/Downloads/core-3.5.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/loisa/eclipse-workspace/airplaneticketing/lib/core-3.5.2.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

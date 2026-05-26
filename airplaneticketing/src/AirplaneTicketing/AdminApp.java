@@ -79,11 +79,45 @@ public class AdminApp {
         nav.add(links, BorderLayout.CENTER);
 
         String name = adminUser != null && adminUser.username != null ? adminUser.username : "Admin";
+
+        JPanel eastPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        eastPanel.setBackground(ADM_NAV);
+
         JLabel userChip = new JLabel("  " + name + "  ");
         userChip.setFont(F_SMALL);
         userChip.setForeground(new Color(255, 255, 255, 210));
         userChip.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 60), 1, true));
-        nav.add(userChip, BorderLayout.EAST);
+
+        JButton logoutBtn = new JButton("Logout") {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getModel().isPressed()
+                        ? new Color(180, 30, 30) : new Color(220, 50, 50));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        logoutBtn.setFont(F_SMALL);
+        logoutBtn.setForeground(Color.WHITE);
+        logoutBtn.setContentAreaFilled(false);
+        logoutBtn.setBorderPainted(false);
+        logoutBtn.setFocusPainted(false);
+        logoutBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        logoutBtn.setMargin(new Insets(4, 12, 4, 12));
+        logoutBtn.addActionListener(e -> {
+            int choice = JOptionPane.showConfirmDialog(frame,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) return;
+            frame.dispose();
+            SwingUtilities.invokeLater(() -> new Login().setVisible(true));
+        });
+
+        eastPanel.add(userChip);
+        eastPanel.add(logoutBtn);
+        nav.add(eastPanel, BorderLayout.EAST);
 
         return nav;
     }

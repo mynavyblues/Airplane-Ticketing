@@ -30,13 +30,18 @@ CREATE TABLE IF NOT EXISTS bookings (
     user_id        INT          NOT NULL,
     passenger_name VARCHAR(100) NOT NULL,
     seat_no        VARCHAR(5)   NOT NULL,
-    -- 'pending_payment' = client submitted, awaiting admin confirmation
-    -- 'confirmed'       = admin confirmed payment, booking is live
-    -- 'cancelled'       = cancelled by client or admin
-    status         VARCHAR(20)  NOT NULL DEFAULT 'pending_payment',
-    booked_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (flight_id) REFERENCES flights(id),
-    FOREIGN KEY (user_id)   REFERENCES users(id)
+    -- 'pending_payment'    = client submitted, awaiting admin payment confirmation
+    -- 'confirmed'          = live booking, payment verified
+    -- 'reschedule_pending' = client requested a schedule change, awaiting admin approval
+    -- 'cancelled'          = cancelled by client or admin
+    status                       VARCHAR(20)  NOT NULL DEFAULT 'pending_payment',
+    -- Reschedule request fields (NULL when no request is pending)
+    reschedule_flight_id         INT          DEFAULT NULL,
+    reschedule_seat_no           VARCHAR(5)   DEFAULT NULL,
+    booked_at                    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (flight_id)          REFERENCES flights(id),
+    FOREIGN KEY (user_id)            REFERENCES users(id),
+    FOREIGN KEY (reschedule_flight_id) REFERENCES flights(id)
 );
 
 CREATE TABLE IF NOT EXISTS payments (
@@ -44,13 +49,13 @@ CREATE TABLE IF NOT EXISTS payments (
     booking_id   INT           NOT NULL,
     amount       DECIMAL(10,2) NOT NULL,
     method       VARCHAR(50)   NOT NULL,
-    reference_no VARCHAR(100),          -- receipt / GCash ref / credit card ref
-    -- 'pending' = submitted by client, not yet verified
-    -- 'paid'    = confirmed by admin
-    -- 'refunded'= cancelled booking
+    reference_no VARCHAR(100),
+    -- 'pending'  = submitted by client, not yet verified
+    -- 'paid'     = confirmed by admin
+    -- 'refunded' = cancelled booking
     status       VARCHAR(20)   NOT NULL DEFAULT 'pending',
     paid_at      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (booking_id) REFERENCES payments(id)
+    FOREIGN KEY (booking_id) REFERENCES bookings(id)
 );
 
 -- Default admin account (password: admin123)

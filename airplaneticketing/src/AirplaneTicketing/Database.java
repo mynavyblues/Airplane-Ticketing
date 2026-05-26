@@ -328,7 +328,7 @@ public class Database {
 
             // Works for both 'confirmed' and 'pending_payment' statuses
             PreparedStatement get = c.prepareStatement(
-                "SELECT flight_id FROM bookings WHERE id=? AND status IN ('confirmed','pending_payment')");
+                "SELECT flight_id FROM bookings WHERE id=? AND status IN ('confirmed','pending_payment','reschedule_pending')");
             get.setInt(1, bookingId);
             ResultSet rs = get.executeQuery();
             if (!rs.next()) { c.rollback(); return false; }
@@ -347,29 +347,136 @@ public class Database {
         } catch (SQLException e) { e.printStackTrace(); return false; }
     }
 
-    public static boolean rebookFlight(int bookingId, int newFlightId, String newSeatNo) {
+    // ── Reschedule request record ──────────────────────────────────────────────
+    public static class RescheduleRequest {
+        public int    bookingId, userId, currentFlightId, newFlightId;
+        public String passengerName, currentSeatNo, newSeatNo, bookedAt;
+        public String currentFlightNo, currentOrigin, currentDestination, currentDeparture;
+        public String newFlightNo,     newOrigin,     newDestination,     newDeparture;
+
+        RescheduleRequest(ResultSet rs) throws SQLException {
+            bookingId          = rs.getInt("b_id");
+            userId             = rs.getInt("b_user_id");
+            passengerName      = rs.getString("b_passenger");
+            currentFlightId    = rs.getInt("b_flight_id");
+            currentSeatNo      = rs.getString("b_seat_no");
+            bookedAt           = rs.getString("b_booked_at");
+            newFlightId        = rs.getInt("rfl_id");
+            newSeatNo          = rs.getString("b_resc_seat");
+            currentFlightNo    = rs.getString("cf_flight_no");
+            currentOrigin      = rs.getString("cf_origin");
+            currentDestination = rs.getString("cf_destination");
+            currentDeparture   = rs.getString("cf_departure");
+            newFlightNo        = rs.getString("nf_flight_no");
+            newOrigin          = rs.getString("nf_origin");
+            newDestination     = rs.getString("nf_destination");
+            newDeparture       = rs.getString("nf_departure");
+        }
+        public String currentRoute() { return currentOrigin + " → " + currentDestination; }
+        public String newRoute()     { return newOrigin     + " → " + newDestination;     }
+    }
+
+    /**
+     * Client submits a reschedule request.
+     * Sets status = 'reschedule_pending', stores requested flight + seat.
+     * Does NOT move seats yet — seats are only moved when admin approves.
+     */
+    public static boolean requestReschedule(int bookingId, int newFlightId, String newSeatNo) {
+        String sql = "UPDATE bookings "
+                   + "SET status='reschedule_pending', "
+                   + "    reschedule_flight_id=?, "
+                   + "    reschedule_seat_no=? "
+                   + "WHERE id=? AND status='confirmed'";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, newFlightId);
+            ps.setString(2, newSeatNo);
+            ps.setInt(3, bookingId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) { e.printStackTrace(); return false; }
+    }
+
+    /**
+     * Admin approves a reschedule request.
+     * Restores seat on old flight, decrements on new flight, updates booking row,
+     * clears reschedule fields, sets status back to 'confirmed'.
+     */
+    public static boolean approveReschedule(int bookingId) {
         try (Connection c = connect()) {
             c.setAutoCommit(false);
+
+            // Fetch current and requested flight info
             PreparedStatement get = c.prepareStatement(
-                "SELECT flight_id FROM bookings WHERE id=? AND status='confirmed'");
+                "SELECT flight_id, reschedule_flight_id, reschedule_seat_no "
+                + "FROM bookings WHERE id=? AND status='reschedule_pending'");
             get.setInt(1, bookingId);
             ResultSet rs = get.executeQuery();
             if (!rs.next()) { c.rollback(); return false; }
             int oldFlightId = rs.getInt("flight_id");
+            int newFlightId = rs.getInt("reschedule_flight_id");
+            String newSeat  = rs.getString("reschedule_seat_no");
 
-            PreparedStatement restore = c.prepareStatement("UPDATE flights SET seats = seats + 1 WHERE id=?");
+            // Restore seat on old flight
+            PreparedStatement restore = c.prepareStatement(
+                "UPDATE flights SET seats = seats + 1 WHERE id=?");
             restore.setInt(1, oldFlightId); restore.executeUpdate();
 
-            PreparedStatement dec = c.prepareStatement("UPDATE flights SET seats = seats - 1 WHERE id=? AND seats > 0");
+            // Decrement seat on new flight
+            PreparedStatement dec = c.prepareStatement(
+                "UPDATE flights SET seats = seats - 1 WHERE id=? AND seats > 0");
             dec.setInt(1, newFlightId);
             if (dec.executeUpdate() == 0) { c.rollback(); return false; }
 
-            PreparedStatement upd = c.prepareStatement("UPDATE bookings SET flight_id=?, seat_no=? WHERE id=?");
-            upd.setInt(1, newFlightId); upd.setString(2, newSeatNo); upd.setInt(3, bookingId);
+            // Update booking: apply new flight/seat, clear reschedule fields, confirm
+            PreparedStatement upd = c.prepareStatement(
+                "UPDATE bookings "
+                + "SET flight_id=?, seat_no=?, status='confirmed', "
+                + "    reschedule_flight_id=NULL, reschedule_seat_no=NULL "
+                + "WHERE id=?");
+            upd.setInt(1, newFlightId); upd.setString(2, newSeat); upd.setInt(3, bookingId);
             upd.executeUpdate();
 
             c.commit(); return true;
         } catch (SQLException e) { e.printStackTrace(); return false; }
+    }
+
+    /**
+     * Admin rejects a reschedule request.
+     * Clears the reschedule fields, sets status back to 'confirmed' — no seat changes.
+     */
+    public static boolean rejectReschedule(int bookingId) {
+        String sql = "UPDATE bookings "
+                   + "SET status='confirmed', "
+                   + "    reschedule_flight_id=NULL, "
+                   + "    reschedule_seat_no=NULL "
+                   + "WHERE id=? AND status='reschedule_pending'";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, bookingId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) { e.printStackTrace(); return false; }
+    }
+
+    /** Returns all pending reschedule requests with both old and new flight details joined. */
+    public static List<RescheduleRequest> getPendingReschedules() {
+        List<RescheduleRequest> list = new ArrayList<>();
+        String sql =
+            "SELECT b.id AS b_id, b.user_id AS b_user_id, "
+            + "b.passenger_name AS b_passenger, b.flight_id AS b_flight_id, "
+            + "b.seat_no AS b_seat_no, b.booked_at AS b_booked_at, "
+            + "b.reschedule_flight_id AS rfl_id, b.reschedule_seat_no AS b_resc_seat, "
+            + "cf.flight_no AS cf_flight_no, cf.origin AS cf_origin, "
+            + "cf.destination AS cf_destination, cf.departure AS cf_departure, "
+            + "nf.id AS nf_id, nf.flight_no AS nf_flight_no, nf.origin AS nf_origin, "
+            + "nf.destination AS nf_destination, nf.departure AS nf_departure "
+            + "FROM bookings b "
+            + "JOIN flights cf ON cf.id = b.flight_id "
+            + "JOIN flights nf ON nf.id = b.reschedule_flight_id "
+            + "WHERE b.status = 'reschedule_pending' "
+            + "ORDER BY b.booked_at ASC";
+        try (Connection c = connect(); Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) list.add(new RescheduleRequest(rs));
+        } catch (SQLException e) { e.printStackTrace(); }
+        return list;
     }
 
     // ══════════════════════════════════════════════════════════════════════════

@@ -272,7 +272,10 @@ public class BookPage {
                 if (pName.isEmpty())                  { showErr.accept("Passenger name is required."); return; }
                 if (pName.length() < 3)               { showErr.accept("Please enter a valid full name."); return; }
                 if (seat.isEmpty())                   { showErr.accept("Seat number is required."); return; }
-                if (!seat.matches("[0-9]{1,3}[A-F]")) { showErr.accept("Invalid seat format. Use row + letter, e.g. 12A."); return; }
+                if (!seat.matches("[1-9][0-9]?[0-9]?[A-F]")) { showErr.accept("Invalid seat format. Use row + letter, e.g. 12A."); return; }
+                // Validate row number is within realistic range (1–60)
+                int rowNum = Integer.parseInt(seat.replaceAll("[A-F]$", ""));
+                if (rowNum < 1 || rowNum > 60) { showErr.accept("Row must be between 1 and 60."); return; }
                 Database.Flight f = allFlights.get(flightCombo.getSelectedIndex() - 1);
                 if (Database.isSeatTaken(f.id, seat)) { showErr.accept("Seat " + seat + " is already taken. Try another."); return; }
                 seatField.setText(seat);
